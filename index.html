@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🪐 مهمة المريخ: كود النجاة التفاعلي 🪐</title>
+    <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Fira+Code:wght@400;600&display=swap');
+
+        :root {
+            --mars-red: #ff4d00;
+            --space-blue: #00d4ff;
+            --cyber-green: #00ff88;
+            --logic-gold: #ffcc00;
+            --dark-void: #05050a;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--dark-void);
+            color: #fff;
+            margin: 0;
+            overflow-x: hidden;
+            background-image: url('https://www.transparenttextures.com/patterns/stardust.png');
+        }
+
+        #stars-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px;
+            background: rgba(10, 15, 30, 0.95);
+            border-radius: 25px;
+            border: 2px solid var(--mars-red);
+            box-shadow: 0 0 40px rgba(255, 77, 0, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .stats-hub {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: #000;
+            padding: 10px 25px;
+            border-radius: 50px;
+            border: 1px solid var(--space-blue);
+            font-weight: 900;
+        }
+
+        .gauge-container {
+            width: 100%;
+            height: 20px;
+            background: #111;
+            border-radius: 10px;
+            margin: 25px 0;
+            border: 1px solid #333;
+            overflow: hidden;
+        }
+
+        #fuel-gauge {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--space-blue), var(--cyber-green));
+            box-shadow: 0 0 20px var(--space-blue);
+            transition: 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            background: #111;
+            color: #fff;
+            border: 2px solid #333;
+            padding: 15px 35px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-family: 'Cairo';
+            font-weight: 900;
+        }
+
+        .tab-btn.active {
+            border-color: var(--mars-red);
+            color: var(--mars-red);
+            background: rgba(255, 77, 0, 0.1);
+        }
+
+        /* منطقة المعلومات */
+        .db-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .db-file {
+            background: rgba(15, 20, 35, 0.9);
+            border-radius: 20px;
+            border-right: 5px solid var(--space-blue);
+            padding: 25px;
+        }
+
+        .db-header {
+            color: var(--space-blue);
+            font-weight: 900;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+            text-align: right;
+            font-size: 1.2rem;
+        }
+
+        .db-concept {
+            color: #ccc;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        pre {
+            direction: ltr;
+            font-family: 'Fira Code';
+            font-size: 0.95rem;
+            color: #aaa;
+            white-space: pre-wrap;
+            text-align: left;
+        }
+
+        /* منطقة المهام */
+        .mission-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .mission-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .module-sidebar {
+            background: rgba(10, 10, 20, 0.95);
+            padding: 20px;
+            border-radius: 25px;
+            border: 1px solid #222;
+        }
+
+        .module-btn {
+            background: #000;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 15px;
+            border: 1px solid #333;
+            cursor: pointer;
+            opacity: 0.4;
+            pointer-events: none;
+            transition: 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .module-btn.unlocked {
+            opacity: 1;
+            pointer-events: auto;
+            border-color: var(--space-blue);
+        }
+
+        .module-btn.active {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: var(--logic-gold);
+        }
+
+        .module-btn.done {
+            border-color: var(--cyber-green);
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .editor-dashboard {
+            background: rgba(13, 17, 33, 0.98);
+            padding: 30px;
+            border-radius: 30px;
+            border: 2px solid var(--space-blue);
+            text-align: right;
+        }
+
+        .hint-box {
+            background: rgba(255, 204, 0, 0.1);
+            border: 1px dashed var(--logic-gold);
+            padding: 18px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            color: var(--logic-gold);
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .hint-icon {
+            font-size: 1.8rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 350px;
+            background: #000;
+            color: var(--cyber-green);
+            font-family: 'Fira Code', monospace;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #333;
+            font-size: 1.15rem;
+            direction: ltr;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 18px;
+            border: none;
+            border-radius: 15px;
+            font-family: 'Cairo';
+            font-weight: 900;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            min-width: 200px;
+        }
+
+        .btn-test {
+            background: var(--space-blue);
+            color: #000;
+        }
+
+        .btn-fix {
+            background: var(--cyber-green);
+            color: #000;
+        }
+
+        .btn-fix:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .btn-action:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .terminal {
+            margin-top: 25px;
+            background: #000;
+            border: 2px solid #222;
+            padding: 20px;
+            border-radius: 15px;
+            height: 150px;
+            overflow-y: auto;
+            color: #fff;
+            font-family: 'Fira Code', monospace;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .victory-zone {
+            text-align: center;
+            padding: 60px;
+            background: #0a0a0a;
+            border: 4px solid var(--cyber-green);
+            border-radius: 30px;
+            margin-top: 40px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="stars-canvas"></canvas>
+
+    <div class="container">
+        <header>
+            <h1>🪐 المريخ 2050: لغز الكود المفقود 🪐</h1>
+            <div class="stats-hub">
+                <div class="stat-item">🧬 الرتبة: <span id="rank" style="color:var(--cyber-green)">فني متدرب</span>
+                </div>
+                <div class="stat-item">⚡ الطاقة: <span id="xp">0</span> نقطة خبرة</div>
+                <div class="stat-item">🛰️ الوحدات: <span id="units">0/15</span></div>
+            </div>
+            <div class="gauge-container">
+                <div id="fuel-gauge"></div>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('db')">📂 ملفات الاستخبارات (الشرح)</button>
+            <button class="tab-btn" onclick="switchTab('mission')">🕹️ قمرة قيادة المهمة (التدريب)</button>
+        </div>
+
+        <div id="db-tab" class="tab-content">
+            <div class="db-grid" id="db-files"></div>
+        </div>
+
+        <div id="mission-tab" class="tab-content hidden">
+            <div class="mission-layout">
+                <div class="module-sidebar" id="sidebar"></div>
+
+                <div class="editor-dashboard" id="editor-box">
+                    <h2 id="title" style="margin-top:0; color:var(--space-blue);">افتح الوحدة الأولى</h2>
+                    <div class="hint-box">
+                        <span class="hint-icon">🤖</span>
+                        <div id="hint">ستظهر التلميحة هنا لمساعدتك...</div>
+                    </div>
+
+                    <textarea id="editor" spellcheck="false"></textarea>
+
+                    <div class="action-btns">
+                        <button class="btn-action btn-test" onclick="runCode()">⚙️ فحص النظام (تشغيل)</button>
+                        <button class="btn-action btn-fix" id="fix-btn" disabled onclick="submitTask()">✅ إصلاح وتفعيل
+                            (التالي)</button>
+                    </div>
+
+                    <div style="margin-top:15px; color:var(--space-blue); font-weight:bold; text-align:right;">مخرجات
+                        القمر الصناعي (الكونسول):</div>
+                    <div class="terminal" id="terminal">في انتظار الإرسال...</div>
+                </div>
+            </div>
+
+            <div id="victory" class="victory-zone hidden">
+                <h1 style="color:var(--cyber-green)">🎉 تهانينا أيها القائد! 🎉</h1>
+                <p>لقد أنقذت المستعمرة بالكامل. سجل اسمك في لوحة الشرف.</p>
+                <input type="text" id="name-input" placeholder="اكتب اسمك هنا..."
+                    style="background:#000; border:2px solid var(--space-blue); padding:15px; border-radius:10px; color:#fff; width:350px; text-align:center; font-size:1.2rem; margin-bottom: 20px; outline:none;">
+                <br>
+                <button class="btn-action btn-fix" style="width: 350px;" onclick="sendFinalReport()">📲 إرسال تقرير
+                    النصر للمدرب</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- محرك النجوم ---
+        const canvas = document.getElementById('stars-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const stars = Array(200).fill().map(() => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, size: Math.random() * 2, speed: Math.random() * 0.5 }));
+        function drawStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#fff";
+            stars.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2); ctx.fill(); s.y += s.speed; if (s.y > canvas.height) s.y = 0; });
+            requestAnimationFrame(drawStars);
+        }
+        drawStars();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // --- البيانات المرجعية (ملفات الاستخبارات - الشرح) ---
+        const dbData = [
+            { t: "1) إنشاء القوائم (Lists)", c: "القائمة (List) تستخدم لتخزين عناصر متعددة في متغير واحد. يتم إنشاؤها باستخدام الأقواس المربعة [].", py: "toys = [\"car\", \"ball\"]\nprint(toys)" },
+            { t: "2) إضافة عنصر للنهاية (append)", c: "تستخدم دالة append() لإضافة عنصر جديد دائماً إلى نهاية القائمة.", py: "toys = [\"car\", \"ball\"]\ntoys.append(\"plane\")\nprint(toys)" },
+            { t: "3) إدراج عنصر في مكان محدد (insert)", c: "تستخدم دالة insert() لوضع عنصر جديد في فهرس (Index) محدد داخل القائمة.", py: "toys = [\"car\", \"ball\"]\ntoys.insert(0, \"train\")\nprint(toys)" },
+            { t: "4) حذف عنصر بالاسم (remove)", c: "تستخدم دالة remove() لحذف أول تطابق للقيمة المحددة من القائمة.", py: "toys = [\"car\", \"ball\", \"plane\"]\ntoys.remove(\"ball\")\nprint(toys)" },
+            { t: "5) سحب آخر عنصر (pop)", c: "تقوم دالة pop() بإزالة آخر عنصر في القائمة، ويمكنها أيضاً إرجاع قيمته لاستخدامها.", py: "toys = [\"car\", \"ball\", \"plane\"]\nlast_toy = toys.pop()\nprint(last_toy)\nprint(toys)" },
+            { t: "6) الترتيب أبجدياً (sort)", c: "تقوم دالة sort() بترتيب عناصر القائمة أبجدياً (للنصوص) أو تصاعدياً (للأرقام) في نفس المكان.", py: "toys = [\"plane\", \"car\", \"ball\"]\ntoys.sort()\nprint(toys)" },
+            { t: "7) حساب المتوسط مع التكرار", c: "استخدام حلقة for لجمع العناصر واستخدام دالة len() للحصول على العدد لحساب المتوسط.", py: "grades = [70, 80, 90, 60, 75]\ntotal = 0\nfor grade in grades:\n    total += grade\naverage = total / len(grades)\nprint(\"Average =\", average)" },
+            { t: "8) إدخال البيانات للقائمة ديناميكياً", c: "استخدام حلقة تكرار مع دالتي input() و append() لملء قائمة فارغة.", py: "grades = []\nfor i in range(3):\n    grade = int(input(\"Enter grade: \"))\n    grades.append(grade)\nprint(grades)" },
+            { t: "9) إيجاد الأكبر والأصغر", c: "الدوال المدمجة max() و min() لاستخراج أكبر وأصغر قيمة في القائمة.", py: "grades = [70, 80, 90, 60, 75]\nprint(\"Max:\", max(grades))\nprint(\"Min:\", min(grades))" },
+            { t: "10) القوائم ثنائية الأبعاد (2D Lists)", c: "قائمة داخل قائمة لربط بيانات متعددة كعنصر واحد (مثل الاسم والدرجة).", py: "students = []\nfor i in range(2):\n    name = input(\"Enter name: \")\n    degree = int(input(\"Enter degree: \"))\n    students.append([name, degree])\nprint(students)" },
+            { t: "11) تقييم الدرجات باستخدام الشروط", c: "المرور على القوائم ثنائية الأبعاد وتقييم الدرجة باستخدام if/else.", py: "students = [[\"Ali\", 80], [\"Sara\", 40]]\nfor student in students:\n    if student[1] >= 50:\n        print(student[0], \"Pass\")\n    else:\n        print(student[0], \"Fail\")" },
+            { t: "12) واجهة القائمة التفاعلية", c: "استخدام حلقة لانهائية (while True) مع شروط لإنشاء قائمة خيارات (Menu).", py: "students = []\nwhile True:\n    print(\"1. Add student\\n2. Exit\")\n    choice = input(\"Choose: \")\n    if choice == \"1\":\n        name = input(\"Name: \")\n        students.append(name)\n    elif choice == \"2\":\n        break" },
+            { t: "13) إنشاء الدوال (Functions)", c: "تغليف كود في كتلة قابلة لإعادة الاستخدام وإعطائها اسماً باستخدام def.", py: "def say_hello(name):\n    print(\"Welcome to Python, \" + name + \"! 🚀\")\n\nsay_hello(\"Ahmed\")\nsay_hello(\"Sara\")" },
+            { t: "14) العمليات الحسابية داخل الدوال", c: "تمرير متغير (معامل) للدالة وإجراء عمليات حسابية عليه.", py: "def double_power(power):\n    super_power = power * 2\n    print(\"Your Super Power is:\", super_power)\n\ndouble_power(10)\ndouble_power(50)" },
+            { t: "15) الدوال ذات المعاملات المتعددة", c: "تمرير أكثر من متغير للدالة، مع ربطها بمدخلات المستخدم.", py: "def check_pass(name, degree):\n    if degree >= 50:\n        print(name, \"Pass\")\n    else:\n        print(name, \"Fail\")\n\nname = input(\"Name: \")\ndegree = int(input(\"Degree: \"))\ncheck_pass(name, degree)" },
+            { t: "16) مقدمة القواميس (Dictionaries)", c: "القواميس تستخدم لتخزين البيانات في شكل أزواج (مفتاح: قيمة) بدلاً من الفهارس الرقمية.", py: "menu = {\n    \"شيبسي\": 10,\n    \"بيبسي\": 15,\n    \"شوكولاتة\": 20\n}\nfor item, price in menu.items():\n    print(f\"- {item} سعره: {price} جنيه\")" },
+            { t: "17) التعبئة الديناميكية للقواميس", c: "إنشاء قاموس فارغ وطلب إدخال مفاتيح وقيم جديدة من المستخدم.", py: "students_dict = {}\nprint(\"--- برنامج تسجيل درجة طالب ---\")\nname = input(\"أدخل اسم الطالب: \")\ngrade = input(\"أدخل درجة الطالب: \")\nstudents_dict[name] = grade\nprint(\"\\nشكل القاموس النهائي:\")\nprint(students_dict)" },
+            { t: "18) الكتابة في الملفات (w)", c: "استخدام open() بوضع 'w' لإنشاء ملف جديد أو الكتابة فوق ملف موجود.", py: "students_dict = {\"Ali\": \"90\"}\nwith open(\"grades.txt\", \"w\", encoding=\"utf-8\") as file:\n    for name, grade in students_dict.items():\n        file.write(f\"{name}:{grade}\\n\")\nprint(\"✅ تم حفظ الاسم والدرجة بنجاح في ملف grades.txt!\")" },
+            { t: "19) كتابة نص بسيط في ملف", c: "كتابة سطر نصي مباشر داخل ملف باستخدام دالة write().", py: "with open(\"test.txt\", \"w\", encoding=\"utf-8\") as file:\n    file.write(\"أهلاً بكم في كورس بايثون\")\nprint(\"تمت الكتابة بنجاح!\")" },
+            { t: "20) القراءة من الملفات (r)", c: "استخدام open() بوضع 'r' لقراءة كل محتوى الملف باستخدام دالة read().", py: "with open(\"test.txt\", \"r\", encoding=\"utf-8\") as file:\n    content = file.read()\nprint(\"المحتوى اللي جوة الملف هو:\")\nprint(content)" }
+        ];
+
+        // --- المهام التفاعلية (مع الفراغات ???) ---
+        const missions = [
+            { id: 1, title: "1. تفعيل حقيبة الأدوات", hint: "المهمة: قم بإنشاء قائمة جديدة باسم toys تحتوي على اللعبتين 'car' و 'ball'. استبدل ??? بالأقواس الصحيحة.", code: "toys = ???\"car\", \"ball\"???\nprint(toys)", check: (c) => c.includes("[") && c.includes("]") },
+            { id: 2, title: "2. تعزيز الحمولة", hint: "المهمة: أضف اللعبة 'plane' إلى نهاية القائمة باستخدام الدالة المناسبة. استبدل ??? باسم الدالة.", code: "toys = [\"car\", \"ball\"]\ntoys.???(\"plane\")\nprint(toys)", check: (c) => c.includes("append") },
+            { id: 3, title: "3. التدخل الجراحي", hint: "المهمة: ضع اللعبة 'train' في بداية القائمة (في الخانة 0). استبدل ??? بالدالة المناسبة.", code: "toys = [\"car\", \"ball\"]\ntoys.???(0, \"train\")\nprint(toys)", check: (c) => c.includes("insert") },
+            { id: 4, title: "4. تدمير الهدف", hint: "المهمة: احذف اللعبة 'ball' من القائمة باسمها. استبدل ??? بالدالة المناسبة.", code: "toys = [\"car\", \"ball\", \"plane\"]\ntoys.???(\"ball\")\nprint(toys)", check: (c) => c.includes("remove") },
+            { id: 5, title: "5. استخراج العنصر الأخير", hint: "المهمة: اسحب العنصر الأخير من القائمة وخزنه في متغير. استبدل ??? بالدالة المناسبة.", code: "toys = [\"car\", \"ball\", \"plane\"]\nlast_toy = toys.???()\nprint(last_toy)\nprint(toys)", check: (c) => c.includes("pop") },
+            { id: 6, title: "6. تنظيم الفوضى", hint: "المهمة: رتب عناصر القائمة أبجدياً. استبدل ??? بالدالة المناسبة.", code: "toys = [\"plane\", \"car\", \"ball\"]\ntoys.???()\nprint(toys)", check: (c) => c.includes("sort") },
+            { id: 7, title: "7. حساب المتوسط", hint: "المهمة: لحساب المتوسط، نحتاج قسمة المجموع على طول القائمة. استبدل ??? بالدالة التي تحسب الطول.", code: "grades = [70, 80, 90, 60, 75]\ntotal = sum(grades)\naverage = total / ???(grades)\nprint(\"Average =\", average)", check: (c) => c.includes("len") },
+            { id: 8, title: "8. التعبئة الديناميكية", hint: "المهمة: قم بتحويل الإدخال النصي إلى رقم صحيح قبل إضافته للقائمة. استبدل ??? بالدالة المناسبة.", code: "grades = []\nfor i in range(3):\n    grade = ???(input(\"Enter grade: \"))\n    grades.append(grade)\nprint(grades)", check: (c) => c.includes("int") },
+            { id: 9, title: "9. كشف القمة", hint: "المهمة: استخرج أعلى درجة في القائمة. استبدل ??? بالدالة المناسبة.", code: "grades = [70, 80, 90, 60, 75]\nprint(\"Max:\", ???(grades))", check: (c) => c.includes("max") },
+            { id: 10, title: "10. تجميع السجلات (2D)", hint: "المهمة: أضف الاسم والدرجة كقائمة فرعية داخل القائمة الرئيسية. تأكد من وجود الأقواس المربعة للقائمة الفرعية مكان ???.", code: "students = []\nfor i in range(2):\n    name = input(\"Enter name: \")\n    degree = int(input(\"Enter degree: \"))\n    students.append(???name, degree???)\nprint(students)", check: (c) => c.replace(/\s/g, '').includes("append([name,degree])") || c.replace(/\s/g, '').includes("append([name,degree])") }, // simplified check for brackets
+            { id: 11, title: "11. فرز الناجحين", hint: "المهمة: للوصول إلى درجة الطالب في القائمة الفرعية، استخدم الفهرس 1. استبدل ??? بالرقم 1.", code: "students = [[\"Ali\", 80], [\"Sara\", 40]]\nfor student in students:\n    if student[???] >= 50:\n        print(student[0], \"Pass\")\n    else:\n        print(student[0], \"Fail\")", check: (c) => c.includes("student[1]") },
+            { id: 12, title: "12. تكرار لا نهائي", hint: "المهمة: لإنشاء قائمة تفاعلية مستمرة، استخدم الحلقة اللانهائية. استبدل ??? بالكلمة الصحيحة (انتبه للحرف الكبير).", code: "students = []\nwhile ???:\n    print(\"1. Add student\\n2. Exit\")\n    choice = input(\"Choose: \")\n    if choice == \"2\":\n        break\n    else:\n        print('Added')\n        break # just to stop loop in test", check: (c) => c.includes("True") },
+            { id: 13, title: "13. صناعة الآلة", hint: "المهمة: استخدم الكلمة المفتاحية لتعريف دالة جديدة. استبدل ??? بالكلمة المناسبة.", code: "??? say_hello(name):\n    print(\"Welcome to Python, \" + name + \"! 🚀\")\n\nsay_hello(\"Ahmed\")", check: (c) => c.includes("def ") },
+            { id: 14, title: "14. استدعاء القوة", hint: "المهمة: لتشغيل الدالة، يجب أن تستدعيها باسمها وتمرر لها رقماً. استبدل ??? باسم الدالة.", code: "def double_power(power):\n    super_power = power * 2\n    print(\"Your Super Power is:\", super_power)\n\n???(10)", check: (c) => c.includes("double_power(10)") },
+            { id: 15, title: "15. المعاملات المتعددة", hint: "المهمة: الدالة check_pass تحتاج لمتغيرين. استبدل ??? بالمتغير الثاني (الدرجة).", code: "def check_pass(name, degree):\n    if degree >= 50:\n        print(name, \"Pass\")\n\nname = input(\"Name: \")\ndegree = int(input(\"Degree: \"))\ncheck_pass(name, ???)", check: (c) => c.includes("degree)") }
+        ];
+
+        let unlockedLevel = 1;
+        let currentIdx = 0;
+        let solvedCodes = new Array(missions.length).fill(null);
+
+        function init() {
+            const db = document.getElementById('db-files');
+            dbData.forEach(d => {
+                db.innerHTML += `
+                <div class="db-file">
+                    <div class="db-header">${d.t}</div>
+                    <div class="db-concept">${d.c}</div>
+                    <div style="background:#000;padding:15px;border-radius:10px;text-align:left;">
+                        <pre>${d.py}</pre>
+                    </div>
+                </div>`;
+            });
+            renderSidebar();
+            loadMission(0);
+        }
+
+        function switchTab(id) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id + '-tab').classList.remove('hidden');
+            event.target.classList.add('active');
+        }
+
+        function renderSidebar() {
+            const side = document.getElementById('sidebar');
+            side.innerHTML = "";
+            missions.forEach((m, i) => {
+                const unlocked = i + 1 <= unlockedLevel;
+                const done = solvedCodes[i] !== null;
+                side.innerHTML += `
+                    <div class="module-btn ${unlocked ? 'unlocked' : ''} ${done ? 'done' : ''} ${i === currentIdx ? 'active' : ''}" onclick="if(${unlocked}) loadMission(${i})">
+                        <span>${m.title}</span>
+                        <span>${done ? '✅' : (unlocked ? '🔓' : '🔒')}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function loadMission(i) {
+            currentIdx = i;
+            const m = missions[i];
+            document.getElementById('title').innerText = m.title;
+            document.getElementById('hint').innerText = m.hint;
+            document.getElementById('editor').value = solvedCodes[i] || m.code;
+            document.getElementById('fix-btn').disabled = true;
+            document.getElementById('terminal').innerText = "في انتظار الإرسال...";
+            renderSidebar();
+        }
+
+        function runCode() {
+            const code = document.getElementById('editor').value;
+            const terminal = document.getElementById('terminal');
+            terminal.innerText = "";
+            terminal.style.color = "#fff";
+
+            if (code.includes("???")) {
+                terminal.style.color = "var(--logic-gold)";
+                terminal.innerText = "⚠️ تحذير: استبدل علامات الاستفهام ??? بالرمز الدقيق أو الكلمة المطلوبة يدوياً.";
+                return;
+            }
+
+            Sk.configure({
+                output: (t) => terminal.innerText += t,
+                read: (x) => {
+                    if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
+                        throw "File not found: '" + x + "'";
+                    }
+                    return Sk.builtinFiles["files"][x];
+                },
+                inputfun: (p) => new Promise((res) => res(window.prompt(p || "أدخل البيانات المطلوبة:") || "test"))
+            });
+
+            Sk.misceval.asyncToPromise(() => Sk.importMainWithBody("<stdin>", false, code, true))
+                .then(() => {
+                    terminal.innerText += "\n\n[فحص النظام: الكود يعمل بنجاح!]";
+                    if (missions[currentIdx].check(code)) {
+                        document.getElementById('fix-btn').disabled = false;
+                    } else {
+                        terminal.innerText += "\n⚠️ الكود عمل ولكن لم يطابق متطلبات المهمة. راجع التلميحة.";
+                    }
+                })
+                .catch(err => {
+                    terminal.style.color = "var(--mars-red)";
+                    terminal.innerText = "❌ فشل في النظام: " + err.toString();
+                    document.getElementById('editor-box').classList.add('shake');
+                    setTimeout(() => document.getElementById('editor-box').classList.remove('shake'), 500);
+                });
+        }
+
+        function submitTask() {
+            solvedCodes[currentIdx] = document.getElementById('editor').value;
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            if (unlockedLevel === currentIdx + 1) unlockedLevel++;
+            updateStats();
+            if (unlockedLevel > missions.length) {
+                document.getElementById('victory').classList.remove('hidden');
+                document.getElementById('editor-box').classList.add('hidden');
+            } else {
+                loadMission(currentIdx + 1);
+            }
+        }
+
+        function updateStats() {
+            const solved = solvedCodes.filter(c => c !== null).length;
+            document.getElementById('units').innerText = solved + "/" + missions.length;
+            document.getElementById('xp').innerText = solved * 100;
+            document.getElementById('fuel-gauge').style.width = (solved / missions.length) * 100 + "%";
+            const ranks = ["فني متدرب", "مهندس أنظمة", "خبير صيانة", "قائد قطاع", "مدير المستعمرة"];
+            document.getElementById('rank').innerText = ranks[Math.floor((solved - 1) / (missions.length / ranks.length))] || "مدير المستعمرة";
+        }
+
+        function sendFinalReport() {
+            const name = document.getElementById('name-input').value;
+            if (!name) return alert("يرجى تسجيل اسمك أولاً!");
+            let msg = `*🚀 تقرير النجاة على المريخ 🚀*\n👤 *البطل:* ${name}\n🏆 *الرتبة:* ${document.getElementById('rank').innerText}\n\n`;
+            missions.forEach((m, i) => {
+                msg += `*مهمة ${i + 1}:*\n\`\`\`python\n${solvedCodes[i] || '---'}\n\`\`\`\n`;
+            });
+            window.open(`https://api.whatsapp.com/send?phone=201555772562&text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        window.onload = init;
+    </script>
+</body>
+
+</html>
